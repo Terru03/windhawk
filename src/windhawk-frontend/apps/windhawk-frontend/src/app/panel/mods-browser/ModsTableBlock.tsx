@@ -2,7 +2,7 @@ import EllipsisText from '@app/components/EllipsisText';
 import { DropdownModal } from '@app/components/InputWithContextMenu';
 import { editMod, forkMod } from '@app/webviewIPC';
 import { type ModConfig, type ModMetadata } from '@app/webviewIPCMessages';
-import { faEllipsis } from '@fortawesome/free-solid-svg-icons';
+import { faEllipsis, faHammer } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   App,
@@ -241,7 +241,9 @@ export const modTableSorters: Record<
       numeric: true,
       sensitivity: 'base',
     }),
-  status: (a, b) => Number(a.disabled) - Number(b.disabled),
+  status: (a, b) =>
+    Number(a.notCompiled) - Number(b.notCompiled) ||
+    Number(a.disabled) - Number(b.disabled),
 };
 
 /** What a row's controls do, gathered so the columns can close over one value. */
@@ -490,16 +492,22 @@ export function ModsTableBlock({ rows, sort, onSortChange, actions }: Props) {
         sorter: modTableSorters.status,
         sortOrder: sort?.key === 'status' ? sort.order : null,
         render: (_, record) => {
+          if (record.notCompiled) {
+            const label = t('mod.notCompiled');
+            return (
+              <Tooltip title={label} placement="bottom">
+                <span role="img" aria-label={label}>
+                  <FontAwesomeIcon icon={faHammer} />
+                </span>
+              </Tooltip>
+            );
+          }
+
           const toggle = (
             <Switch
               checked={!record.disabled}
-              disabled={record.notCompiled || !!record.nuked}
+              disabled={!!record.nuked}
               onChange={(checked) => enableMod(record.modId, checked)}
-              title={
-                record.notCompiled
-                  ? (t('mod.notCompiled') as string)
-                  : undefined
-              }
             />
           );
           return record.nuked ? (
