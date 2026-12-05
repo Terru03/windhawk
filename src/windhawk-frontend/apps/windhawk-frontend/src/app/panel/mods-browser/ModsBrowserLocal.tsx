@@ -17,7 +17,7 @@ import {
   type ModMetadata,
   type RepositoryDetails,
 } from '@app/webviewIPCMessages';
-import { faFilter, faGripVertical, faHdd, faList, faSearch, faStar } from '@fortawesome/free-solid-svg-icons';
+import { faFilter, faGripVertical, faHdd, faList, faSearch, faSquareCheck, faStar } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { App, Button, Empty, type InputRef } from 'antd';
 import { Fragment, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -59,6 +59,8 @@ import { ModUpdateWizard, UpdatesAvailableBar } from './update-wizard';
 import { useCancelModOperation } from './useCancelModOperation';
 import { useInstalledMods } from './useInstalledMods';
 import { useSearchAutoFocus } from './useSearchAutoFocus';
+
+const ALWAYS_SHOW_CHECKBOXES_STORAGE_KEY = 'modsBrowserAlwaysShowCheckboxes';
 
 // Where the grid/list choice is kept for the next visit. Anything else stored
 // reads as the grid, which is what an unwritten key gives.
@@ -283,6 +285,12 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
     readStoredValue(VIEW_MODE_STORAGE_KEY) === 'list' ? 'list' : 'grid'
   );
   const [searchInputFocused, setSearchInputFocused] = useState(false);
+  const [alwaysShowCheckboxes, setAlwaysShowCheckboxes] = useState(
+    () => readStoredValue(ALWAYS_SHOW_CHECKBOXES_STORAGE_KEY) === 'true'
+  );
+  const alwaysShowCheckboxesLabel = t('home.installedMods.alwaysShowCheckboxes', {
+    defaultValue: 'Always show selection checkboxes',
+  });
 
   // Which column each block's table is sorted by, held here rather than inside
   // antd or inside the tables: the mods are ordered from it, and so is what the
@@ -1113,6 +1121,20 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
                 </IconButton>
               </DropdownModal>
               <IconButton
+                data-testid="mods-always-show-checkboxes"
+                aria-label={alwaysShowCheckboxesLabel}
+                aria-pressed={alwaysShowCheckboxes}
+                title={alwaysShowCheckboxesLabel}
+                type={alwaysShowCheckboxes ? 'primary' : undefined}
+                onClick={() => {
+                  const show = !alwaysShowCheckboxes;
+                  setAlwaysShowCheckboxes(show);
+                  writeStoredValue(ALWAYS_SHOW_CHECKBOXES_STORAGE_KEY, String(show));
+                }}
+              >
+                <FontAwesomeIcon icon={faSquareCheck} />
+              </IconButton>
+              <IconButton
                 data-testid="mods-view-toggle"
                 onClick={() => handleViewModeChange(viewMode === 'grid' ? 'list' : 'grid')}
               >
@@ -1173,7 +1195,7 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
                 // them, and its select box needs the same predicate as a card's.
                 // Held here rather than passed to each card, which would
                 // re-render the whole grid the first time anything was checked.
-                data-selection-active={selectedIds.size > 0 ? '' : undefined}
+                data-selection-active={alwaysShowCheckboxes || selectedIds.size > 0 ? '' : undefined}
               >
                 {orderedBlocks.map((block) => {
                   const group = block.group;
