@@ -125,6 +125,10 @@ const ModCardWrapper = styled.div<{ $selectable?: boolean }>`
 
 const ModCardTitle = styled(EllipsisText)`
   flex: 1;
+
+  [data-mod-disabled] & {
+    color: var(--whui-text-secondary);
+  }
 `;
 
 // antd's ribbon: its font size, its inline padding, and how far it overhangs
@@ -407,6 +411,7 @@ function ModCard(props: Props) {
     <ModCardWrapper
       data-testid="mod-card"
       data-mod-id={props.modId}
+      data-mod-disabled={props.switch?.checked === false ? '' : undefined}
       data-selected={props.selection?.checked ? '' : undefined}
       $selectable={!!props.selection}
     >

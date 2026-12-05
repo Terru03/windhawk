@@ -61,6 +61,10 @@ const ModNameCellItems = styled.span`
 const ModNameLink = styled.a`
   color: var(--whui-link);
 
+  [data-mod-disabled] &:not(:hover):not(:focus-visible) {
+    color: var(--whui-text-secondary);
+  }
+
   &:hover {
     color: var(--whui-link-hover);
   }
@@ -550,6 +554,7 @@ export function ModsTableBlock({ rows, sort, onSortChange, actions }: Props) {
       // object.
       onRow={(record: ModTableRow) =>
         ({
+          'data-mod-disabled': record.disabled ? '' : undefined,
           'data-selected': record.selected ? '' : undefined,
         }) as React.HTMLAttributes<HTMLTableRowElement>
       }
