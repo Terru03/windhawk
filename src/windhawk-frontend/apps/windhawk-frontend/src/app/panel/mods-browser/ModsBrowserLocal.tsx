@@ -387,6 +387,13 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
       .sort((a, b) => {
         const [modIdA, modA] = a;
         const [modIdB, modB] = b;
+        const modAHasUpdate = modHasUpdateOnOffer(modIdA, modA);
+        const modBHasUpdate = modHasUpdateOnOffer(modIdB, modB);
+
+        if (modAHasUpdate !== modBHasUpdate) {
+          return modAHasUpdate ? -1 : 1;
+        }
+
         const modAIsLocal = isLocalModId(modIdA);
         const modBIsLocal = isLocalModId(modIdB);
 
