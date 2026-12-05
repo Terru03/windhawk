@@ -145,6 +145,7 @@
       "selectedVersion": "Selected: {{version}}",
       "modId": "Mod identifier",
       "modVersion": "Mod version",
+      "firstRelease": "First release",
       "lastUpdated": "Last updated",
       "processes": {
         "all": "All processes",

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import styled, { css } from 'styled-components';
 import EllipsisText from '@app/components/EllipsisText';
 import { PopconfirmModal } from '@app/components/InputWithContextMenu';
-import { formatCompactCount } from '@app/utils';
+import { formatCompactCount, formatShortDate } from '@app/utils';
 import { type ModMetadata, type RepositoryDetails } from '@app/webviewIPCMessages';
 import ButtonLink from './ButtonLink';
 import ModReviewsPopover from './reviews/ModReviewsPopover';
@@ -24,6 +24,14 @@ const ModCardRibbon = styled(Badge.Ribbon) <{ $hidden: boolean }>`
     css`
       display: none;
     `}
+`;
+
+const ModCardDates = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  color: var(--whui-text-secondary);
+  font-size: 12px;
 `;
 
 const ModCardWrapperInner = styled(Card)`
@@ -312,7 +320,18 @@ interface Props {
 }
 
 function ModCard(props: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const dates = [
+    ['modDetails.header.firstRelease', props.repositoryDetails?.published],
+    ['modDetails.header.lastUpdated', props.repositoryDetails?.updated],
+  ] as const;
+  const catalogDates = dates.flatMap(([label, timestamp]) => {
+    if (!timestamp || timestamp < 0) {
+      return [];
+    }
+    const date = new Date(timestamp);
+    return Number.isNaN(date.getTime()) ? [] : [{ label, date }];
+  });
 
   // Derive stats from repositoryDetails if available. The reviews count is
   // absent from a catalog that predates it, and the footer then draws nothing
@@ -471,6 +490,18 @@ function ModCard(props: Props) {
                     singleLine={true}
                     repositoryDetails={props.repositoryDetails}
                   />
+                )}
+                {catalogDates.length > 0 && (
+                  <ModCardDates data-testid="mod-card-dates">
+                    {catalogDates.map(({ label, date }) => (
+                      <span key={label}>
+                        {t(label)}{' '}
+                        <time dateTime={date.toISOString()}>
+                          {formatShortDate(date, i18n.language)}
+                        </time>
+                      </span>
+                    ))}
+                  </ModCardDates>
                 )}
               </>
             }
