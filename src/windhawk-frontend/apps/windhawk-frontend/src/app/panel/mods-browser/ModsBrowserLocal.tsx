@@ -63,6 +63,7 @@ import { useSearchAutoFocus } from './useSearchAutoFocus';
 // Where the grid/list choice is kept for the next visit. Anything else stored
 // reads as the grid, which is what an unwritten key gives.
 const VIEW_MODE_STORAGE_KEY = 'modsBrowserViewMode';
+const FEATURED_MODS_COLLAPSED_STORAGE_KEY = 'modsBrowserFeaturedModsCollapsed';
 
 const SectionHeader = styled.div`
   display: flex;
@@ -274,6 +275,10 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
     Record<string, FeaturedModDetailsType> | undefined | null
   >(undefined);
 
+  const [featuredModsCollapsed, setFeaturedModsCollapsed] = useState(
+    () => readStoredValue(FEATURED_MODS_COLLAPSED_STORAGE_KEY) === 'true'
+  );
+
   const [filterText, setFilterText] = useState('');
   const [filterOptions, setFilterOptions] = useState<Set<string>>(new Set());
   const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
@@ -322,6 +327,12 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
     setViewMode(mode);
     writeStoredValue(VIEW_MODE_STORAGE_KEY, mode);
   }, []);
+
+  const toggleFeaturedMods = useCallback(() => {
+    const collapsed = !featuredModsCollapsed;
+    setFeaturedModsCollapsed(collapsed);
+    writeStoredValue(FEATURED_MODS_COLLAPSED_STORAGE_KEY, String(collapsed));
+  }, [featuredModsCollapsed]);
 
   // What the filter leaves is not re-decided under the user: a mod they turn off
   // while filtering for the enabled ones keeps its place, rather than vanishing
@@ -1247,8 +1258,18 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
             <h2>
               <SectionIcon icon={faStar} /> {t('home.featuredMods.title')}
             </h2>
+            <Button
+              type="text"
+              size="small"
+              aria-expanded={!featuredModsCollapsed}
+              onClick={toggleFeaturedMods}
+            >
+              {t(featuredModsCollapsed ? 'modGroups.expandGroup' : 'modGroups.collapseGroup', {
+                name: t('home.featuredMods.title'),
+              })}
+            </Button>
           </SectionHeader>
-          {featuredModsFilteredAndSorted === undefined ? (
+          {featuredModsCollapsed ? null : featuredModsFilteredAndSorted === undefined ? (
             <ProgressSpin size="large" description={t('general.status.loading')} />
           ) : featuredModsFilteredAndSorted === null ? (
             <Empty
