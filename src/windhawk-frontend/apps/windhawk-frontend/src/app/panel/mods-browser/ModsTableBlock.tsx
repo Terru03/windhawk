@@ -18,6 +18,7 @@ import {
 } from 'antd';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import styled, { css } from 'styled-components';
 import { ExternalModIcon, LocalModIcon } from '../shared/ModKindIcon';
 import NukedReason from '../shared/NukedReason';
@@ -58,7 +59,7 @@ const ModNameCellItems = styled.span`
   align-items: center;
 `;
 
-const ModNameLink = styled.a`
+const ModNameLink = styled(Link)`
   color: var(--whui-link);
 
   &:hover {
@@ -251,7 +252,7 @@ export type ModsTableActions = {
   enableMod: (modId: string, enable: boolean) => void;
   compileMod: (modId: string) => void;
   deleteMod: (modId: string) => void;
-  openModDetails: (modId: string) => void;
+  onModDetailsClick: () => void;
   setConfirmModalOpen: (open: boolean) => void;
 };
 
@@ -280,7 +281,7 @@ export function ModsTableBlock({ rows, sort, onSortChange, actions }: Props) {
     enableMod,
     compileMod,
     deleteMod,
-    openModDetails,
+    onModDetailsClick,
     setConfirmModalOpen,
   } = actions;
 
@@ -433,7 +434,10 @@ export function ModsTableBlock({ rows, sort, onSortChange, actions }: Props) {
               />
             </ModSelectBox>
             <ModNameCellItems>
-              <ModNameLink onClick={() => openModDetails(record.modId)}>
+              <ModNameLink
+                to={'/mods/local/' + record.modId}
+                onClick={onModDetailsClick}
+              >
                 {name}
               </ModNameLink>
               {record.updateAvailable && (
@@ -519,7 +523,7 @@ export function ModsTableBlock({ rows, sort, onSortChange, actions }: Props) {
       compileMod,
       enableMod,
       deleteMod,
-      openModDetails,
+      onModDetailsClick,
       setConfirmModalOpen,
       toggleSelected,
       sort,

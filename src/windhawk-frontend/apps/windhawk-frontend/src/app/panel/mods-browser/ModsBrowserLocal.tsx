@@ -798,10 +798,7 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
       enableMod: (modId, enable) => enableMod({ modId, enable }),
       compileMod: (modId) => trackModOperation({ modId }, compileMod({ modId })),
       deleteMod: (modId) => deleteMod({ modId }),
-      openModDetails: (modId) => {
-        setDetailsButtonClicked(true);
-        navigate('/mods/local/' + modId);
-      },
+      onModDetailsClick: () => setDetailsButtonClicked(true),
       setConfirmModalOpen,
     }),
     [
@@ -811,7 +808,6 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
       compileMod,
       trackModOperation,
       deleteMod,
-      navigate,
     ]
   );
 
