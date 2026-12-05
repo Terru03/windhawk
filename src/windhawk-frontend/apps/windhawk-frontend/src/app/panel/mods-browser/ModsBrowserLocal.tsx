@@ -719,6 +719,45 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
     operation: modOperation,
   });
 
+  const compileBatch = useRef<{ cancelled: boolean } | null>(null);
+  const [compileBatchPending, setCompileBatchPending] = useState(false);
+  const uncompiledModIds = Object.entries(installedMods ?? {})
+    .filter(([, mod]) => !mod.config)
+    .map(([modId]) => modId);
+
+  const handleCompileAll = async () => {
+    if (compileBatch.current || installModPending || compileModPending) {
+      return;
+    }
+
+    const batch = { cancelled: false };
+    compileBatch.current = batch;
+    setCompileBatchPending(true);
+    try {
+      for (const modId of uncompiledModIds) {
+        if (batch.cancelled) {
+          break;
+        }
+
+        const request = compileMod({ modId });
+        trackModOperation({ modId }, request);
+        if ((await request).status !== 'reply') {
+          break;
+        }
+      }
+    } finally {
+      compileBatch.current = null;
+      setCompileBatchPending(false);
+    }
+  };
+
+  const handleCancelModOperation = () => {
+    if (compileBatch.current) {
+      compileBatch.current.cancelled = true;
+    }
+    return cancelModOperation();
+  };
+
   // The batch is several of the commands the single-mod controls already post.
   // Unlike an install, an enable or a delete is a fast host-side operation with
   // no compile behind it, and one hook instance already serves the whole screen
@@ -851,7 +890,7 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
   // does - blockers compose, and the one that knows what is at stake should be the
   // one that says so.
   const modalIsOpen =
-    installModPending || compileModPending || confirmModalOpen;
+    installModPending || compileModPending || compileBatchPending || confirmModalOpen;
 
   useNavigationBlock(modalIsOpen);
 
@@ -1040,6 +1079,15 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
             <h2>
               <SectionIcon icon={faHdd} /> {t('home.installedMods.title')}
             </h2>
+            {uncompiledModIds.length > 0 && (
+              <Button
+                data-testid="compile-uncompiled-mods"
+                disabled={modalIsOpen}
+                onClick={handleCompileAll}
+              >
+                {t('home.installedMods.compileUncompiled')}
+              </Button>
+            )}
           </SectionHeader>
           <UpdatesAvailableBar
             count={updatableMods.length}
@@ -1436,9 +1484,9 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
       )}
       <ModOperationModal
         installModPending={installModPending}
-        compileModPending={compileModPending}
+        compileModPending={compileModPending || compileBatchPending}
         operation={modOperation}
-        onCancel={cancelModOperation}
+        onCancel={handleCancelModOperation}
       />
     </>
   );

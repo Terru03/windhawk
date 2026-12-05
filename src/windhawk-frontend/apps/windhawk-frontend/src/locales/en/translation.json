@@ -445,6 +445,7 @@
     "installedMods": {
       "title": "Installed mods",
       "noMods": "No mods are installed",
+      "compileUncompiled": "Compile uncompiled mods",
       "grid": {
         "name": "Name",
         "description": "Description",
