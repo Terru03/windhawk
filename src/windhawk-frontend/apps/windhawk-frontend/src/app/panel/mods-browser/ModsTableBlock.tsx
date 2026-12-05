@@ -66,6 +66,12 @@ const ModNameLink = styled.a`
   }
 `;
 
+const ModNameHeader = styled.span`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+`;
+
 // The line the box moved over runs the room it took past the cell's edge, and
 // goes out under a fade rather than against a cut. The fade is exactly that
 // room, so it covers what can be lost and touches nothing on a line with space
@@ -263,6 +269,7 @@ interface Props {
   // block can put together.
   sort: ModTableSort | null;
   onSortChange: (sort: ModTableSort | null) => void;
+  onSelectAll?: (selected: boolean) => void;
   actions: ModsTableActions;
 }
 
@@ -270,9 +277,16 @@ interface Props {
  * One list of mods as a table, with the column sort of its own that makes it a
  * separate list rather than a section of one.
  */
-export function ModsTableBlock({ rows, sort, onSortChange, actions }: Props) {
+export function ModsTableBlock({
+  rows,
+  sort,
+  onSortChange,
+  onSelectAll,
+  actions,
+}: Props) {
   const { t } = useTranslation();
   const { modal } = App.useApp();
+  const selectedCount = rows.filter((row) => row.selected).length;
 
   const {
     devModeOptOut,
@@ -404,7 +418,23 @@ export function ModsTableBlock({ rows, sort, onSortChange, actions }: Props) {
         },
       },
       {
-        title: t('home.installedMods.grid.name'),
+        title: onSelectAll ? (
+          <ModNameHeader>
+            <Checkbox
+              data-testid="mod-table-select-all"
+              aria-label={t('modSelection.selectAll') as string}
+              checked={rows.length > 0 && selectedCount === rows.length}
+              indeterminate={selectedCount > 0 && selectedCount < rows.length}
+              disabled={rows.length === 0}
+              onChange={(e) => onSelectAll(e.target.checked)}
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+            />
+            {t('home.installedMods.grid.name')}
+          </ModNameHeader>
+        ) : (
+          t('home.installedMods.grid.name')
+        ),
         dataIndex: 'name',
         key: 'name',
         width: '30%',
@@ -523,6 +553,9 @@ export function ModsTableBlock({ rows, sort, onSortChange, actions }: Props) {
       setConfirmModalOpen,
       toggleSelected,
       sort,
+      onSelectAll,
+      rows.length,
+      selectedCount,
     ]
   );
 

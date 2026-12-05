@@ -1016,6 +1016,9 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
             return next;
           })
         }
+        onSelectAll={
+          block.group ? undefined : (selected) => setBlockSelected(block.modIds, selected)
+        }
         actions={tableActions}
       />
     );
