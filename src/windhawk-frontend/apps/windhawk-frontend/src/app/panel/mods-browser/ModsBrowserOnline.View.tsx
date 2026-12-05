@@ -30,6 +30,7 @@ import { modHasUpdateOnOffer } from '../shared/updateOffer';
 import useKeyboardShortcut, { isTypingTarget } from '../shared/useKeyboardShortcut';
 import { type ModOperation } from './modOperation';
 import ModOperationModal from './ModOperationModal';
+import ModsGrid from './ModsGrid';
 import { isModPageFromApp, MODS_PATH } from './modsPath';
 import { useSearchAutoFocus } from './useSearchAutoFocus';
 
@@ -78,16 +79,6 @@ const ResultsMessageWrapper = styled.div`
 
 const ExternalCatalogErrorAlert = styled(Alert)`
   margin-bottom: 20px;
-`;
-
-const ModsGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    calc(min(400px - 20px * 4 / 3, 100%))
-  );
-  gap: 20px;
-  justify-content: center;
 `;
 
 const FILTER_MENU_FOOTER_CLASS = 'filter-menu-footer';
@@ -494,7 +485,7 @@ const useFilterState = (showSourceFilter: boolean) => {
 
 export interface ModsBrowserOnlineViewProps<TMod> {
   ContentWrapper: React.ComponentType<
-    React.ComponentPropsWithoutRef<'div'> & { $hidden?: boolean }
+    React.ComponentPropsWithoutRef<'div'> & { $hidden?: boolean; $wide?: boolean }
   >;
   repositoryMods: Record<string, TMod> | null;
   initialDataPending: boolean;
@@ -946,6 +937,7 @@ export function ModsBrowserOnlineView<TMod>(props: ModsBrowserOnlineViewProps<TM
       <ContentWrapper
         id="ModsBrowserOnline-ContentWrapper"
         $hidden={!!displayedModId}
+        $wide
       >
         <ModsContainer $extraBottomPadding={!devModeOptOut}>
           <SearchFilterContainer>

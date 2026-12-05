@@ -48,6 +48,7 @@ import {
 } from './groups';
 import { useModOperation } from './modOperation';
 import ModOperationModal from './ModOperationModal';
+import ModsGrid from './ModsGrid';
 import ModsTableBlock, {
   modTableSorters,
   type ModsTableActions,
@@ -99,16 +100,6 @@ const ModsContainer = styled.div<{ $extraBottomPadding?: boolean }>`
   ${({ $extraBottomPadding }) => css`
     padding-bottom: ${$extraBottomPadding ? 70 : 20}px;
   `}
-`;
-
-const ModsGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    calc(min(400px - 20px * 4 / 3, 100%))
-  );
-  gap: 20px;
-  justify-content: center;
 `;
 
 // Every list the installed section is drawn as, in the order they are on
@@ -212,7 +203,7 @@ function modMatchesFilter(
 
 interface Props {
   ContentWrapper: React.ComponentType<
-    React.ComponentPropsWithoutRef<'div'> & { $hidden?: boolean }
+    React.ComponentPropsWithoutRef<'div'> & { $hidden?: boolean; $wide?: boolean }
   >;
 }
 
@@ -1034,7 +1025,7 @@ function ModsBrowserLocal({ ContentWrapper }: Props) {
 
   return (
     <>
-      <ContentWrapper $hidden={!!displayedModId}>
+      <ContentWrapper $hidden={!!displayedModId} $wide={viewMode === 'grid'}>
         <ModsContainer $extraBottomPadding={!devModeOptOut}>
           <SectionHeader>
             <h2>

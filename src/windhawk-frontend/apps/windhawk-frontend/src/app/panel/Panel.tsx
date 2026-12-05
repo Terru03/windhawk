@@ -57,10 +57,10 @@ const ContentContainerScroll = styled.div<{ $hidden?: boolean }>`
   overflow: overlay;
 `;
 
-const ContentContainer = styled.div`
+const ContentContainer = styled.div<{ $wide?: boolean }>`
   width: 100%;
   height: 100%;
-  max-width: var(--whui-max-width);
+  max-width: ${({ $wide }) => ($wide ? 'none' : 'var(--whui-max-width)')};
   margin: 0 auto;
   padding: 0 20px;
 
@@ -72,22 +72,24 @@ const ContentContainer = styled.div`
 /// #if APP
 function ContentWrapperApp({
   ref,
+  $wide,
   ...props
-}: React.ComponentProps<'div'> & { $hidden?: boolean }) {
+}: React.ComponentProps<'div'> & { $hidden?: boolean; $wide?: boolean }) {
   return (
     <ContentContainerScroll ref={ref} {...props}>
-      <ContentContainer>{props.children}</ContentContainer>
+      <ContentContainer $wide={$wide}>{props.children}</ContentContainer>
     </ContentContainerScroll>
   );
 }
 /// #else
 function ContentWrapperBrowser({
   ref,
+  $wide,
   ...props
-}: React.ComponentProps<'div'> & { $hidden?: boolean }) {
+}: React.ComponentProps<'div'> & { $hidden?: boolean; $wide?: boolean }) {
   return (
     <ContentContainerScroll ref={ref} {...props}>
-      <ContentContainer>
+      <ContentContainer $wide={$wide}>
         {props.children}
         <AppFooter />
       </ContentContainer>
