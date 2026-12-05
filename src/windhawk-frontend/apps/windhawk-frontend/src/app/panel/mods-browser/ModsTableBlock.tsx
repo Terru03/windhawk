@@ -287,6 +287,114 @@ export function ModsTableBlock({ rows, sort, onSortChange, actions }: Props) {
   const columns = useMemo<TableColumnsType<ModTableRow>>(
     () => [
       {
+        title: t('home.installedMods.grid.status'),
+        key: 'status',
+        width: 80,
+        align: 'center',
+        sorter: modTableSorters.status,
+        sortOrder: sort?.key === 'status' ? sort.order : null,
+        render: (_, record) => {
+          const toggle = (
+            <Switch
+              checked={!record.disabled}
+              disabled={record.notCompiled || !!record.nuked}
+              onChange={(checked) => enableMod(record.modId, checked)}
+              title={
+                record.notCompiled
+                  ? (t('mod.notCompiled') as string)
+                  : undefined
+              }
+            />
+          );
+          return record.nuked ? (
+            <Tooltip title={<NukedReason reason={record.nuked} />} placement="bottom">
+              {toggle}
+            </Tooltip>
+          ) : (
+            toggle
+          );
+        },
+      },
+      {
+        title: t('home.installedMods.grid.name'),
+        dataIndex: 'name',
+        key: 'name',
+        width: '30%',
+        sorter: modTableSorters.name,
+        sortOrder: sort?.key === 'name' ? sort.order : null,
+        render: (name, record) => (
+          <ModNameCellContent>
+            {/* At the head of the line the mod's name is on, which is where
+                the card's is: the same control in the same place relative to
+                the name, so the two views read as one feature. The name is a
+                link here, so the room the box takes moves a click target
+                rather than just text - the accepted cost of not putting the
+                two views' checkboxes in different places. */}
+            <ModSelectBox>
+              <Checkbox
+                data-testid="mod-row-select"
+                aria-label={t('modSelection.selectMod', { name }) as string}
+                checked={record.selected}
+                onChange={(e) =>
+                  toggleSelected(
+                    record.modId,
+                    e.target.checked,
+                    e.nativeEvent.shiftKey
+                  )
+                }
+              />
+            </ModSelectBox>
+            <ModNameCellItems>
+              <ModNameLink onClick={() => openModDetails(record.modId)}>
+                {name}
+              </ModNameLink>
+              {record.updateAvailable && (
+                <Tag color="warning" style={{ margin: 0, userSelect: 'none' }}>
+                  {t('mod.updateAvailable')}
+                </Tag>
+              )}
+              {record.isLocal && (
+                <Tooltip title={t('mod.editedLocally')} placement="bottom">
+                  <ModLocalIcon aria-label={t('mod.editedLocally')} />
+                </Tooltip>
+              )}
+              {record.isExternal && (
+                <Tooltip title={t('mod.external')} placement="bottom">
+                  <ModExternalIcon aria-label={t('mod.external')} />
+                </Tooltip>
+              )}
+            </ModNameCellItems>
+          </ModNameCellContent>
+        ),
+      },
+      {
+        title: t('home.installedMods.grid.description'),
+        dataIndex: 'description',
+        key: 'description',
+        render: (description) => (
+          <EllipsisText tooltipPlacement="bottom">{description || '-'}</EllipsisText>
+        ),
+        ellipsis: { showTitle: false },
+      },
+      {
+        title: t('home.installedMods.grid.author'),
+        dataIndex: 'author',
+        key: 'author',
+        width: '12%',
+        sorter: modTableSorters.author,
+        sortOrder: sort?.key === 'author' ? sort.order : null,
+        render: (author) => author || '-',
+      },
+      {
+        title: t('home.installedMods.grid.version'),
+        dataIndex: 'version',
+        key: 'version',
+        width: '8%',
+        sorter: modTableSorters.version,
+        sortOrder: sort?.key === 'version' ? sort.order : null,
+        render: (version) => version || '-',
+      },
+      {
         title: '',
         key: 'actions',
         width: 50,
@@ -401,114 +509,6 @@ export function ModsTableBlock({ rows, sort, onSortChange, actions }: Props) {
           }
 
           return actionsButton;
-        },
-      },
-      {
-        title: t('home.installedMods.grid.name'),
-        dataIndex: 'name',
-        key: 'name',
-        width: '30%',
-        sorter: modTableSorters.name,
-        sortOrder: sort?.key === 'name' ? sort.order : null,
-        render: (name, record) => (
-          <ModNameCellContent>
-            {/* At the head of the line the mod's name is on, which is where
-                the card's is: the same control in the same place relative to
-                the name, so the two views read as one feature. The name is a
-                link here, so the room the box takes moves a click target
-                rather than just text - the accepted cost of not putting the
-                two views' checkboxes in different places. */}
-            <ModSelectBox>
-              <Checkbox
-                data-testid="mod-row-select"
-                aria-label={t('modSelection.selectMod', { name }) as string}
-                checked={record.selected}
-                onChange={(e) =>
-                  toggleSelected(
-                    record.modId,
-                    e.target.checked,
-                    e.nativeEvent.shiftKey
-                  )
-                }
-              />
-            </ModSelectBox>
-            <ModNameCellItems>
-              <ModNameLink onClick={() => openModDetails(record.modId)}>
-                {name}
-              </ModNameLink>
-              {record.updateAvailable && (
-                <Tag color="warning" style={{ margin: 0, userSelect: 'none' }}>
-                  {t('mod.updateAvailable')}
-                </Tag>
-              )}
-              {record.isLocal && (
-                <Tooltip title={t('mod.editedLocally')} placement="bottom">
-                  <ModLocalIcon aria-label={t('mod.editedLocally')} />
-                </Tooltip>
-              )}
-              {record.isExternal && (
-                <Tooltip title={t('mod.external')} placement="bottom">
-                  <ModExternalIcon aria-label={t('mod.external')} />
-                </Tooltip>
-              )}
-            </ModNameCellItems>
-          </ModNameCellContent>
-        ),
-      },
-      {
-        title: t('home.installedMods.grid.description'),
-        dataIndex: 'description',
-        key: 'description',
-        render: (description) => (
-          <EllipsisText tooltipPlacement="bottom">{description || '-'}</EllipsisText>
-        ),
-        ellipsis: { showTitle: false },
-      },
-      {
-        title: t('home.installedMods.grid.author'),
-        dataIndex: 'author',
-        key: 'author',
-        width: '12%',
-        sorter: modTableSorters.author,
-        sortOrder: sort?.key === 'author' ? sort.order : null,
-        render: (author) => author || '-',
-      },
-      {
-        title: t('home.installedMods.grid.version'),
-        dataIndex: 'version',
-        key: 'version',
-        width: '8%',
-        sorter: modTableSorters.version,
-        sortOrder: sort?.key === 'version' ? sort.order : null,
-        render: (version) => version || '-',
-      },
-      {
-        title: t('home.installedMods.grid.status'),
-        key: 'status',
-        width: 80,
-        align: 'center',
-        sorter: modTableSorters.status,
-        sortOrder: sort?.key === 'status' ? sort.order : null,
-        render: (_, record) => {
-          const toggle = (
-            <Switch
-              checked={!record.disabled}
-              disabled={record.notCompiled || !!record.nuked}
-              onChange={(checked) => enableMod(record.modId, checked)}
-              title={
-                record.notCompiled
-                  ? (t('mod.notCompiled') as string)
-                  : undefined
-              }
-            />
-          );
-          return record.nuked ? (
-            <Tooltip title={<NukedReason reason={record.nuked} />} placement="bottom">
-              {toggle}
-            </Tooltip>
-          ) : (
-            toggle
-          );
         },
       },
     ],
